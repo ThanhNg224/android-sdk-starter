@@ -71,6 +71,7 @@ def check_clone(clone: Path, build: bool) -> None:
                   "sdkbase.pom.developerName=Smoke SDK", "sdkbase.pom.url=https://example.invalid/smokesdk"):
         require(value in properties, f"POM/coordinate identity missing: {value}")
     require("SmokeSdk" in text(clone, "settings.gradle.kts"), "Root project name is stale")
+    require(text(clone, "README.md").splitlines()[0] == "# SmokeSdk", "README name is stale")
     require(text(clone, "NOTICE").startswith("SmokeSdk\n"), "NOTICE name is stale")
     root = clone / "sdk/core/src/main/kotlin/org/example/smokesdk/core"
     require((root / "call/SafeCall.kt").is_file(), "Renamed SDK source path is missing")

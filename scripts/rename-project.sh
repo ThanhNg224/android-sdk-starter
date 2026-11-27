@@ -49,6 +49,8 @@ done
 echo "==> Writing POM identity and NOTICE"
 python3 - "$DEV_ID" "$DEV_NAME" "$DEV_URL" "$REPO_URL" "$NEW_NAME" <<'EOF'
 import re, sys, datetime
+from pathlib import Path
+
 dev_id, dev_name, dev_url, repo_url, name = sys.argv[1:6]
 p = "gradle.properties"
 t = open(p).read()
@@ -56,6 +58,11 @@ for key, value in {"url": repo_url, "developerId": dev_id, "developerName": dev_
                    "developerUrl": dev_url, "inceptionYear": str(datetime.date.today().year)}.items():
     t = re.sub(rf"^sdkbase\.pom\.{key}=.*$", f"sdkbase.pom.{key}={value}", t, flags=re.M)
 open(p, "w").write(t)
+
+readme = Path("README.md")
+heading, _, body = readme.read_text().partition("\n")
+if heading == "# Android SDK Starter":
+    readme.write_text(f"# {name}\n{body}")
 # Replace the name and copyright lines; keep the license paragraph that follows them.
 notice = open("NOTICE").read().split("\n", 2)
 rest = notice[2] if len(notice) > 2 else "\n"

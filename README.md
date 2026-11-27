@@ -1,4 +1,4 @@
-# AndroidSdkBase
+# Android SDK Starter
 
 An Android SDK starter with enforced module boundaries and a manual demo host.
 

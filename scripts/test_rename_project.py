@@ -31,6 +31,7 @@ class TestSdkRename(unittest.TestCase):
         scripts.mkdir()
         shutil.copy2(Path(__file__).with_name("rename-project.sh"), scripts / "rename-project.sh")
         (root / "gradle.properties").write_text("sdkbase.group=io.github.thanhng224\nsdkbase.pom.url=old\nsdkbase.pom.developerId=old\nsdkbase.pom.developerName=old\nsdkbase.pom.developerUrl=old\nsdkbase.pom.inceptionYear=2020\n")
+        (root / "README.md").write_text("# Android SDK Starter\n\nFixture overview.\n", encoding="utf-8")
         (root / "NOTICE").write_text("AndroidSdkBase\nCopyright old\nLicense paragraph\n")
         (root / "settings.gradle.kts").write_text('rootProject.name = "AndroidSdkBase"\n')
         source = root / "sdk/core/src/main/kotlin/io/github/thanhng224/sdkbase/core"
@@ -50,6 +51,10 @@ class TestSdkRename(unittest.TestCase):
             self.assertIn("Gradle formatting/API dump skipped", result.stdout)
             self.assertTrue((root / "sdk/core/src/main/kotlin/org/example/sdk/core/Value.kt").is_file())
             self.assertIn("sdkbase.group=org.example", (root / "gradle.properties").read_text())
+            self.assertEqual(
+                (root / "README.md").read_text(encoding="utf-8"),
+                "# ExampleSdk\n\nFixture overview.\n",
+            )
 
     def test_dirty_tree_is_rejected_before_rewriting(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

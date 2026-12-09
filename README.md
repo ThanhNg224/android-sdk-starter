@@ -4,7 +4,18 @@ An Android SDK starter with enforced module boundaries and a manual demo host.
 
 ## Prerequisites
 
-Use Python 3.12+, JDK 17, and Android SDK tools. The checked-in wrapper/catalog currently select Gradle 9.7.1, AGP 9.4.1, and KGP 2.4.20. Consumer support contracts remain in [Compatibility](docs/COMPATIBILITY.md).
+Use Python 3.12+, JDK 17, and Android SDK Platform 37 with command-line tools. The checked-in wrapper/catalog currently select Gradle 9.7.1, AGP 9.4.1, and KGP 2.4.20. Consumer support contracts remain in [Compatibility](docs/COMPATIBILITY.md).
+
+## Quick Start
+
+From the root of a fresh clone:
+
+```bash
+./gradlew check -Psdkbase.warningsAsErrors=true
+./gradlew :apps:demo:assembleDebug
+```
+
+Run `:apps:demo` in Android Studio, or follow [Initialize](#initialize) to start your own SDK.
 
 ## Initialize
 
@@ -32,6 +43,13 @@ use code `123456`, and go back to end the session. UI demonstrates the same comp
 the host. Settings saves the system/light/dark theme and system/Vietnamese/English language for
 both the host and OTP screen. The host UI is internal to `apps/demo`; see [Theming](docs/THEMING.md#demo-host-ui)
 to add another screen. Build/check evidence is separate from a successful device session.
+
+## What CI checks
+
+On PRs and pushes to `main`, [GitHub Actions](.github/workflows/ci.yml) runs the Gradle check,
+architecture guards, integration consumer checks, and local publication checks for the minimum
+and current supported compiler profiles. Initializer smoke checks renaming; to also build the
+renamed SDK, select `initializer_build` when running the workflow manually.
 
 ## Further reading
 

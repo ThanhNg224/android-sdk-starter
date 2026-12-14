@@ -19,6 +19,11 @@ All notable changes to this project are documented here. The format follows
   An invalid config now fails with core's `INVALID_CONFIG` (1001); `FileLoggingErrors.INVALID_CONFIG`
   (3201) is removed from the constant, ledger and reference together.
 
+### Fixed
+- The Compose OTP screen adapts code cells to narrow windows and renders requesting, verifying,
+  verified and failed states explicitly. The demo offers a host-owned restart after expiry or a
+  retryable failure, and lets users exit when verification succeeds or attempts are exhausted.
+
 ### Added
 - Demo host: Features/UI/Settings tabs with adaptive capsule navigation, internal shared components,
   saved theme/language and a separate OTP screen; SDK public APIs are unchanged.

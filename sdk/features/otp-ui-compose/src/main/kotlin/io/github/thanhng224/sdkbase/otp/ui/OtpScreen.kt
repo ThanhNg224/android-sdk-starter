@@ -1,12 +1,13 @@
 package io.github.thanhng224.sdkbase.otp.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -21,6 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.github.thanhng224.sdkbase.core.error.Disposition
+import io.github.thanhng224.sdkbase.core.error.SdkErrors
 import io.github.thanhng224.sdkbase.otp.session.OtpCommand
 import io.github.thanhng224.sdkbase.otp.session.OtpState
 import io.github.thanhng224.sdkbase.otp.ui.internal.component.CodeCells
@@ -32,7 +35,7 @@ import io.github.thanhng224.sdkbase.ui.theme.SdkSpacing
 
 /**
  * Stateless by construction: it receives an [OtpState] and emits [OtpCommand]s. It holds no state
- * of its own, which is why it needs no unit test — every rule it renders was tested in the engine.
+ * of its own. Navigation and the decision to start a new session after expiry stay with the host.
  */
 @Composable
 public fun OtpScreen(
@@ -42,12 +45,54 @@ public fun OtpScreen(
 ) {
     val colors = LocalOtpColors.current
 
+    val contentModifier = modifier
+        .fillMaxSize()
+        .background(colors.background)
+        .windowInsetsPadding(WindowInsets.safeDrawing)
+        .padding(horizontal = SdkSpacing.Three, vertical = SdkSpacing.Two)
+    val error = state.error?.takeUnless { it.disposition == Disposition.SILENT }
+
+    if (state.phase != OtpState.Phase.AwaitingCode && state.phase != OtpState.Phase.Verifying) {
+        Column(
+            modifier = contentModifier,
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            when (state.phase) {
+                OtpState.Phase.Idle, OtpState.Phase.Requesting -> {
+                    CircularProgressIndicator(Modifier.size(SdkSpacing.Three))
+                    Spacer(Modifier.size(SdkSpacing.One))
+                    Text(
+                        text = stringResource(R.string.sdk_otp_ui_compose_requesting),
+                        textAlign = TextAlign.Center,
+                    )
+                }
+
+                OtpState.Phase.Verified -> Text(
+                    text = stringResource(R.string.sdk_otp_ui_compose_verified),
+                    color = colors.accent,
+                    textAlign = TextAlign.Center,
+                )
+
+                OtpState.Phase.Failed -> Text(
+                    text = when {
+                        error != null -> stringResource(errorMessageRes(error))
+                        state.error != null -> stringResource(R.string.sdk_otp_ui_compose_session_ended)
+                        else -> stringResource(errorMessageRes(SdkErrors.unknown()))
+                    },
+                    color = if (error != null) colors.error else colors.onBackground,
+                    textAlign = TextAlign.Center,
+                )
+
+                // The entry and verification phases are rendered below.
+                OtpState.Phase.AwaitingCode, OtpState.Phase.Verifying -> Unit
+            }
+        }
+        return
+    }
+
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(colors.background)
-            .windowInsetsPadding(WindowInsets.safeDrawing)
-            .padding(horizontal = SdkSpacing.Three, vertical = SdkSpacing.Two),
+        modifier = contentModifier,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.weight(1f))
@@ -64,19 +109,14 @@ public fun OtpScreen(
 
         Spacer(Modifier.size(SdkSpacing.Two))
 
-        val error = state.error
         when {
-            state.phase == OtpState.Phase.Requesting || state.phase == OtpState.Phase.Verifying ->
+            state.phase == OtpState.Phase.Verifying -> {
                 CircularProgressIndicator(Modifier.size(SdkSpacing.Three))
-
-            // Verified must be checked before the expiry fallback, or the screen falls through to
-            // a frozen "Expires in Ns" and never tells the user the flow succeeded.
-            state.phase == OtpState.Phase.Verified ->
                 Text(
-                    text = stringResource(R.string.sdk_otp_ui_compose_verified),
-                    color = colors.accent,
+                    text = stringResource(R.string.sdk_otp_ui_compose_verifying),
                     textAlign = TextAlign.Center,
                 )
+            }
 
             error != null ->
                 Text(
@@ -95,7 +135,7 @@ public fun OtpScreen(
         Button(
             onClick = { onCommand(OtpCommand.Submit) },
             enabled = state.canSubmit,
-            modifier = Modifier.fillMaxWidth().height(56.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
         ) {
             Text(stringResource(R.string.sdk_otp_ui_compose_verify))
         }
@@ -105,13 +145,13 @@ public fun OtpScreen(
         TextButton(
             onClick = { onCommand(OtpCommand.Resend) },
             enabled = state.canResend,
-            modifier = Modifier.fillMaxWidth().height(SdkDimens.MinTouchTarget),
+            modifier = Modifier.fillMaxWidth().heightIn(min = SdkDimens.MinTouchTarget),
         ) {
             Text(
-                if (state.canResend) {
-                    stringResource(R.string.sdk_otp_ui_compose_resend)
-                } else {
+                if (state.secondsUntilResend > 0) {
                     stringResource(R.string.sdk_otp_ui_compose_resend_in, state.secondsUntilResend)
+                } else {
+                    stringResource(R.string.sdk_otp_ui_compose_resend)
                 },
             )
         }

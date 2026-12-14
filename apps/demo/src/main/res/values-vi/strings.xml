@@ -39,4 +39,6 @@
     <plurals name="demo_nav_badge_count">
         <item quantity="other">%d thông báo</item>
     </plurals>
+    <string name="demo_otp_new_session">Bắt đầu phiên mới</string>
+    <string name="demo_otp_done">Xong</string>
 </resources>

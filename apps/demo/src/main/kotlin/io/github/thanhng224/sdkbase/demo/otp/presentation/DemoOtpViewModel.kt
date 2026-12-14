@@ -2,6 +2,7 @@ package io.github.thanhng224.sdkbase.demo.otp.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.thanhng224.sdkbase.core.error.Disposition
 import io.github.thanhng224.sdkbase.core.error.SdkError
 import io.github.thanhng224.sdkbase.core.environment.SdkEnvironment
 import io.github.thanhng224.sdkbase.core.logging.LogLevel
@@ -9,9 +10,11 @@ import io.github.thanhng224.sdkbase.core.logging.LogcatSink
 import io.github.thanhng224.sdkbase.core.logging.SdkLogger
 import io.github.thanhng224.sdkbase.core.result.SdkResult
 import io.github.thanhng224.sdkbase.demo.otp.integration.FakeOtpGateway
+import io.github.thanhng224.sdkbase.otp.OtpErrors
 import io.github.thanhng224.sdkbase.otp.OtpSdk
 import io.github.thanhng224.sdkbase.otp.config.OtpSdkConfig
 import io.github.thanhng224.sdkbase.otp.session.OtpSession
+import io.github.thanhng224.sdkbase.otp.session.OtpState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,9 +29,8 @@ internal sealed interface DemoUiState {
 
 /**
  * Owns the [OtpSession] for as long as the demo screen is alive. A `ViewModel` survives
- * configuration change, so the session is started exactly once per screen instance and closed
- * exactly once, in [onCleared] — never re-created on rotation and never leaked by an Activity
- * field that outlives its Compose content.
+ * configuration changes. Only an explicit user action can replace a failed, retryable session.
+ * Replacements and [onCleared] close the previously owned session.
  */
 internal class DemoOtpViewModel : ViewModel() {
 
@@ -38,6 +40,28 @@ internal class DemoOtpViewModel : ViewModel() {
     private var session: OtpSession? = null
 
     init {
+        start()
+    }
+
+    fun retry() {
+        val error = when (val current = _uiState.value) {
+            is DemoUiState.Failed -> current.error
+
+            is DemoUiState.Ready ->
+                current.session.state.value
+                    .takeIf { it.phase == OtpState.Phase.Failed }
+                    ?.error
+
+            DemoUiState.Starting -> null
+        }
+        if (!canRestartOtp(error)) return
+        session?.close()
+        session = null
+        start()
+    }
+
+    private fun start() {
+        _uiState.value = DemoUiState.Starting
         viewModelScope.launch {
             val environment = SdkEnvironment.Builder()
                 .logger(
@@ -76,3 +100,7 @@ internal class DemoOtpViewModel : ViewModel() {
         private const val DEMO_DESTINATION = "0900000000"
     }
 }
+
+/** This is host policy; a new session is not an SDK resend or a bypass for exhausted attempts. */
+internal fun canRestartOtp(error: SdkError?): Boolean =
+    error?.code == OtpErrors.OTP_EXPIRED || error?.disposition == Disposition.DIALOG_RETRY

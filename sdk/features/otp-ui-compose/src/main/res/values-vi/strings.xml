@@ -8,7 +8,10 @@
     <string name="sdk_otp_ui_compose_resend_in">Gửi lại sau %1$d giây</string>
     <string name="sdk_otp_ui_compose_backspace">Xóa chữ số cuối</string>
     <string name="sdk_otp_ui_compose_error_invalid">Mã không đúng</string>
-    <string name="sdk_otp_ui_compose_error_expired">Mã đã hết hạn. Vui lòng yêu cầu mã mới.</string>
+    <string name="sdk_otp_ui_compose_error_expired">Mã đã hết hạn.</string>
     <string name="sdk_otp_ui_compose_error_attempts_exceeded">Nhập sai quá nhiều lần</string>
     <string name="sdk_otp_ui_compose_error_resend_too_soon">Vui lòng đợi trước khi yêu cầu mã mới</string>
+    <string name="sdk_otp_ui_compose_requesting">Đang yêu cầu mã</string>
+    <string name="sdk_otp_ui_compose_verifying">Đang xác thực mã</string>
+    <string name="sdk_otp_ui_compose_session_ended">Phiên xác thực đã kết thúc.</string>
 </resources>

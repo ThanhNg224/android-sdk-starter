@@ -14,4 +14,7 @@
     <string name="sdk_otp_ui_compose_requesting">Đang yêu cầu mã</string>
     <string name="sdk_otp_ui_compose_verifying">Đang xác thực mã</string>
     <string name="sdk_otp_ui_compose_session_ended">Phiên xác thực đã kết thúc.</string>
+    <plurals name="sdk_otp_ui_compose_code_progress">
+        <item quantity="other">Đã nhập %1$d trên %2$d chữ số</item>
+    </plurals>
 </resources>

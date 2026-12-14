@@ -9,8 +9,8 @@ import io.github.thanhng224.sdkbase.otp.ui.internal.theme.LocalOtpColors
 import io.github.thanhng224.sdkbase.ui.theme.SdkColors
 
 /**
- * Every colour the SDK's UI can draw. There are NO hardcoded colour literals anywhere else in this
- * module: a host that themes its app must be able to theme this screen too.
+ * Overrides for the screen surface, text, accent, errors, and cell borders. The main filled
+ * button uses the host's Material theme roles; no literal colors are needed in the screen.
  *
  * A plain class, not a `data class` (ABI: `copy`/`componentN` would freeze the property list for
  * every consumer); [Immutable] tells the Compose compiler this is safe to skip recomposition on,

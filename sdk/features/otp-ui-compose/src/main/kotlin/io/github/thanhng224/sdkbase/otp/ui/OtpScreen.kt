@@ -13,13 +13,20 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.thanhng224.sdkbase.core.error.Disposition
@@ -60,28 +67,26 @@ public fun OtpScreen(
         ) {
             when (state.phase) {
                 OtpState.Phase.Idle, OtpState.Phase.Requesting -> {
-                    CircularProgressIndicator(Modifier.size(SdkSpacing.Three))
-                    Spacer(Modifier.size(SdkSpacing.One))
-                    Text(
-                        text = stringResource(R.string.sdk_otp_ui_compose_requesting),
-                        textAlign = TextAlign.Center,
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(SdkSpacing.Three).clearAndSetSemantics {},
+                        color = colors.accent,
                     )
+                    Spacer(Modifier.size(SdkSpacing.One))
+                    OtpStatusText(stringResource(R.string.sdk_otp_ui_compose_requesting), colors.onBackground)
                 }
 
-                OtpState.Phase.Verified -> Text(
-                    text = stringResource(R.string.sdk_otp_ui_compose_verified),
+                OtpState.Phase.Verified -> OtpStatusText(
+                    message = stringResource(R.string.sdk_otp_ui_compose_verified),
                     color = colors.accent,
-                    textAlign = TextAlign.Center,
                 )
 
-                OtpState.Phase.Failed -> Text(
-                    text = when {
+                OtpState.Phase.Failed -> OtpStatusText(
+                    message = when {
                         error != null -> stringResource(errorMessageRes(error))
                         state.error != null -> stringResource(R.string.sdk_otp_ui_compose_session_ended)
                         else -> stringResource(errorMessageRes(SdkErrors.unknown()))
                     },
                     color = if (error != null) colors.error else colors.onBackground,
-                    textAlign = TextAlign.Center,
                 )
 
                 // The entry and verification phases are rendered below.
@@ -100,7 +105,8 @@ public fun OtpScreen(
         Text(
             text = stringResource(R.string.sdk_otp_ui_compose_enter_code, state.codeLength),
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().semantics { heading() },
+            color = colors.onBackground,
         )
 
         Spacer(Modifier.size(SdkSpacing.Three))
@@ -111,22 +117,22 @@ public fun OtpScreen(
 
         when {
             state.phase == OtpState.Phase.Verifying -> {
-                CircularProgressIndicator(Modifier.size(SdkSpacing.Three))
-                Text(
-                    text = stringResource(R.string.sdk_otp_ui_compose_verifying),
-                    textAlign = TextAlign.Center,
+                CircularProgressIndicator(
+                    modifier = Modifier.size(SdkSpacing.Three).clearAndSetSemantics {},
+                    color = colors.accent,
                 )
+                OtpStatusText(stringResource(R.string.sdk_otp_ui_compose_verifying), colors.onBackground)
             }
 
-            error != null ->
-                Text(
-                    text = stringResource(errorMessageRes(error)),
-                    color = colors.error,
-                    textAlign = TextAlign.Center,
-                )
-
-            state.secondsUntilExpiry > 0 ->
-                Text(text = stringResource(R.string.sdk_otp_ui_compose_expires_in, state.secondsUntilExpiry))
+            error != null -> OtpStatusText(stringResource(errorMessageRes(error)), colors.error)
+        }
+        if (state.phase == OtpState.Phase.AwaitingCode && state.secondsUntilExpiry > 0) {
+            // Accessible when focused, but not a live region: do not announce every clock tick.
+            Text(
+                text = stringResource(R.string.sdk_otp_ui_compose_expires_in, state.secondsUntilExpiry),
+                color = colors.onBackground,
+                textAlign = TextAlign.Center,
+            )
         }
 
         // Primary actions live in the bottom half — thumb-zone ergonomics.
@@ -145,6 +151,7 @@ public fun OtpScreen(
         TextButton(
             onClick = { onCommand(OtpCommand.Resend) },
             enabled = state.canResend,
+            colors = ButtonDefaults.textButtonColors(contentColor = colors.accent),
             modifier = Modifier.fillMaxWidth().heightIn(min = SdkDimens.MinTouchTarget),
         ) {
             Text(
@@ -158,6 +165,22 @@ public fun OtpScreen(
 
         Spacer(Modifier.size(SdkSpacing.One))
 
-        Keypad(onCommand = onCommand, enabled = state.phase == OtpState.Phase.AwaitingCode)
+        val acceptingDigits = state.phase == OtpState.Phase.AwaitingCode
+        Keypad(
+            onCommand = onCommand,
+            canAppend = acceptingDigits && state.enteredCode.length < state.codeLength,
+            canDelete = acceptingDigits && state.enteredCode.isNotEmpty(),
+            contentColor = colors.onBackground,
+        )
     }
+}
+
+@Composable
+private fun OtpStatusText(message: String, color: Color) {
+    Text(
+        text = message,
+        color = color,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }

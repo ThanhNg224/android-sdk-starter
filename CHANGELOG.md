@@ -25,6 +25,8 @@ All notable changes to this project are documented here. The format follows
   retryable failure, and lets users exit when verification succeeds or attempts are exhausted.
 
 ### Added
+- Compose OTP exposes localized input progress without reading the entered digits and announces
+  important status changes without making the countdown a live region.
 - Demo host: Features/UI/Settings tabs with adaptive capsule navigation, internal shared components,
   saved theme/language and a separate OTP screen; SDK public APIs are unchanged.
 - `remote-config`: a published one-shot feature example with an immutable revision/value snapshot,

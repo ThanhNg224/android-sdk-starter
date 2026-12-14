@@ -14,4 +14,5 @@
     <string name="sdk_otp_ui_compose_requesting">Requesting a code</string>
     <string name="sdk_otp_ui_compose_verifying">Verifying the code</string>
     <string name="sdk_otp_ui_compose_session_ended">This verification session has ended.</string>
+    <string name="sdk_otp_ui_compose_code_progress">%1$d of %2$d digits entered</string>
 </resources>

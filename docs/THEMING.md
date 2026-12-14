@@ -15,7 +15,9 @@ Every colour comes from a token set. `SdkColors` (`background`, `onBackground`, 
 `outline`) is the shared one, and `SdkColors.fromMaterialTheme()` derives it from the host's Material
 theme, so a host that themes its app themes the SDK screens with no extra work. A feature screen
 exposes its own token class and a theme wrapper with the same default — `OtpColors` and `OtpTheme`
-are the worked example:
+are the worked example. The OTP override controls the screen surface, text, status, code-cell border,
+progress indicator and text actions. The main filled button and typography use the host's
+Material theme roles so the foreground/background pair remains host-owned:
 
 ```kotlin
 OtpTheme(colors = OtpColors(/* your tokens */)) { OtpScreen(state, onCommand) }
@@ -87,11 +89,20 @@ Material theme roles. Add English/Vietnamese text to the host's `demo_*` resourc
 composition between bottom navigation and rail layouts. Its compact layout measures
 the entire navigation slot before content, consumes the reserved bottom inset and leaves screens
 to consume the remaining safe insets. At 600dp width and 480dp height it uses a navigation rail.
-OTP opens a separate Activity with no tab navigation: its ViewModel survives rotation and closes
-the session when the Activity finishes. The host supplies a scrollable viewport so the unchanged
-SDK keypad remains reachable in short windows. The locale wrapper always uses the resolved locale,
-including System, to preserve the composition identity when changing language. Adding an SDK flow does not require moving host components
-into `core-ui-compose` or changing an SDK API.
+OTP opens a separate Activity with no tab navigation. Its ViewModel survives rotation and closes
+the session when the Activity finishes. The host supplies a scrollable viewport for short windows.
+The SDK groups code cells if they cannot fit on one row and keeps 56dp keypad targets. It exposes
+localized entry progress without reading the entered values; it announces status and error changes,
+not each tick of the countdown.
+
+Verified and failed are terminal session states. The SDK renders the outcome without input or
+resend controls. The demo host exits on success or a permanent failure, and offers an explicit
+new session after expiry or a retryable failure. The host owns that decision and must respect
+backend limits; starting a new session is not the old challenge's Resend command.
+
+The locale wrapper always uses the resolved locale, including System, to keep the selected tab and
+UI state when changing language. Another SDK flow does not require moving host components into
+`core-ui-compose` or changing the SDK API.
 
 Behavior tests live in `apps/demo/src/androidTest`: tab/reselect/Back and saved-state restoration,
 appearance preferences in isolated stores, and real OTP session lifecycle/validation/resend.

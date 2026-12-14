@@ -4,11 +4,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -18,7 +21,8 @@ import io.github.thanhng224.sdkbase.ui.theme.SdkSpacing
 
 /** The digit pad the host UI drives [OtpCommand]s from. */
 @Composable
-internal fun Keypad(onCommand: (OtpCommand) -> Unit, enabled: Boolean) {
+internal fun Keypad(onCommand: (OtpCommand) -> Unit, canAppend: Boolean, canDelete: Boolean, contentColor: Color) {
+    val buttonColors = ButtonDefaults.textButtonColors(contentColor = contentColor)
     val rows = listOf(listOf('1', '2', '3'), listOf('4', '5', '6'), listOf('7', '8', '9'))
     Column(verticalArrangement = Arrangement.spacedBy(SdkSpacing.One)) {
         rows.forEach { row ->
@@ -27,7 +31,8 @@ internal fun Keypad(onCommand: (OtpCommand) -> Unit, enabled: Boolean) {
                     // 56.dp exceeds the 48.dp Material minimum touch target.
                     TextButton(
                         onClick = { onCommand(OtpCommand.AppendDigit(digit)) },
-                        enabled = enabled,
+                        enabled = canAppend,
+                        colors = buttonColors,
                         modifier = Modifier.size(56.dp),
                     ) { Text(digit.toString()) }
                 }
@@ -36,15 +41,17 @@ internal fun Keypad(onCommand: (OtpCommand) -> Unit, enabled: Boolean) {
         Row(horizontalArrangement = Arrangement.spacedBy(SdkSpacing.One)) {
             TextButton(
                 onClick = { onCommand(OtpCommand.AppendDigit('0')) },
-                enabled = enabled,
+                enabled = canAppend,
+                colors = buttonColors,
                 modifier = Modifier.size(56.dp),
             ) { Text("0") }
             val backspace = stringResource(R.string.sdk_otp_ui_compose_backspace)
             TextButton(
                 onClick = { onCommand(OtpCommand.DeleteDigit) },
-                enabled = enabled,
+                enabled = canDelete,
+                colors = buttonColors,
                 modifier = Modifier.size(56.dp).semantics { contentDescription = backspace },
-            ) { Text("⌫") }
+            ) { Text("⌫", Modifier.clearAndSetSemantics {}) }
         }
     }
 }

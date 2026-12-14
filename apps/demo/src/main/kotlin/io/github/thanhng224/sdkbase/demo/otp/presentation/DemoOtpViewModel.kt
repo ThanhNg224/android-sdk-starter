@@ -46,9 +46,11 @@ internal class DemoOtpViewModel : ViewModel() {
     fun retry() {
         val error = when (val current = _uiState.value) {
             is DemoUiState.Failed -> current.error
-            is DemoUiState.Ready -> current.session.state.value
-                .takeIf { it.phase == OtpState.Phase.Failed }
-                ?.error
+
+            is DemoUiState.Ready ->
+                current.session.state.value
+                    .takeIf { it.phase == OtpState.Phase.Failed }
+                    ?.error
 
             DemoUiState.Starting -> null
         }

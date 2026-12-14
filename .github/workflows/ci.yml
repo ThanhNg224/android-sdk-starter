@@ -126,3 +126,43 @@ jobs:
         with:
           name: guard-logs
           path: build/guard-logs/
+
+  demo-emulator:
+    name: Demo UX instrumentation (API 35)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6.4.1
+      - name: Enable emulator hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0660", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo chmod a+rw /dev/kvm
+      - name: Run the demo's device tests
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          script: ./gradlew :apps:demo:connectedDebugAndroidTest -Psdkbase.warningsAsErrors=true
+      - name: Upload device test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: demo-instrumentation-results
+          if-no-files-found: ignore
+          path: |
+            apps/demo/build/reports/androidTests/
+            apps/demo/build/outputs/androidTest-results/

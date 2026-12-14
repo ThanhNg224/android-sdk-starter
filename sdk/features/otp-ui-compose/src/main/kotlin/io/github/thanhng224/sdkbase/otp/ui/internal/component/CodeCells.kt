@@ -15,7 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
@@ -28,8 +28,9 @@ import io.github.thanhng224.sdkbase.ui.theme.SdkSpacing
 internal fun CodeCells(state: OtpState, borderColor: Color, textColor: Color) {
     if (state.codeLength <= 0) return
 
-    val progress = stringResource(
-        R.string.sdk_otp_ui_compose_code_progress,
+    val progress = pluralStringResource(
+        R.plurals.sdk_otp_ui_compose_code_progress,
+        state.codeLength,
         state.enteredCode.length.coerceAtMost(state.codeLength),
         state.codeLength,
     )

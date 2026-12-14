@@ -39,7 +39,7 @@ Choose the smallest risk level in [Verification](docs/VERIFICATION.md). The exis
 
 Build `:apps:demo:assembleDebug` and launch AndroidSdkBase Demo on an Android device or emulator.
 The host has Features, UI and Settings tabs. Features opens the OTP example in a separate screen;
-use code `123456`, and go back to end the session. UI demonstrates the same components used by
+use code `123456` and select Done to end the session. UI demonstrates the same components used by
 the host. Settings saves the system/light/dark theme and system/Vietnamese/English language for
 both the host and OTP screen. The host UI is internal to `apps/demo`; see [Theming](docs/THEMING.md#demo-host-ui)
 to add another screen. Build/check evidence is separate from a successful device session.
@@ -48,8 +48,9 @@ to add another screen. Build/check evidence is separate from a successful device
 
 On PRs and pushes to `main`, [GitHub Actions](.github/workflows/ci.yml) runs the Gradle check,
 architecture guards, integration consumer checks, and local publication checks for the minimum
-and current supported compiler profiles. Initializer smoke checks renaming; to also build the
-renamed SDK, select `initializer_build` when running the workflow manually.
+and current supported compiler profiles. The Demo UX job runs device tests on an Android API 35
+emulator, not physical hardware. Initializer smoke checks renaming; to also build the renamed SDK,
+select `initializer_build` when running the workflow manually.
 
 ## Further reading
 

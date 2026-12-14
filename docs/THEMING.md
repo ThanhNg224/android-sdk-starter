@@ -104,9 +104,11 @@ The locale wrapper always uses the resolved locale, including System, to keep th
 UI state when changing language. Another SDK flow does not require moving host components into
 `core-ui-compose` or changing the SDK API.
 
-Behavior tests live in `apps/demo/src/androidTest`: tab/reselect/Back and saved-state restoration,
-appearance preferences in isolated stores, and real OTP session lifecycle/validation/resend.
-Build the debug and test APKs, install both with `adb install -r`, then run
+The Demo UX job runs `./gradlew :apps:demo:connectedDebugAndroidTest -Psdkbase.warningsAsErrors=true`
+on an Android API 35 emulator. Tests include tab state and appearance, OTP lifecycle, completion via
+the visible keypad, and a 320dp/200%-text fixture that enters 10 digits and checks status semantics.
+To keep an existing local installation, build the debug and test APKs, install both with
+`adb install -r`, then run
 `adb shell am instrument -w io.github.thanhng224.sdkbase.demo.test/androidx.test.runner.AndroidJUnitRunner`.
-This avoids uninstalling or clearing the host's data. Successful instrumentation is distinct from
-visual review and actual TalkBack listening; neither establishes a performance benchmark result.
+Passing emulator tests do not establish visual acceptance, TalkBack reading order on hardware,
+real gateway behavior, or performance.
